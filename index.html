@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="is"><head><meta charset="utf-8">
+<title>Palli-Pulsa trommuheili</title>
+<meta name="claude:search" content="A playable drum machine and semi-modular synthesizer in the browser, with Icelandic text. Four voices, a looper, clock dividers, LFO, chaos generator, delay and reverb, plus the viewer's own samples loaded from audio files or a zip, are patched together with virtual cables on a white panel over a red ground. An unofficial software take on the SOMA PULSAR-23 organismic drum machine.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e2432a,#5a140c);--on:light-dark(#170503,#ffeae5);--panel:light-dark(#f7f6f2,#191716);--ink:light-dark(#141211,#f1ece6);--dim:light-dark(#5c5651,#aaa29b);--knob:light-dark(#141211,#3a3532);--mark:light-dark(#fff,#fff);--soft:light-dark(#e5e2da,#2b2725);--hot:light-dark(#d62f15,#ff6a4d);--w0:light-dark(#141211,#f1ece6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--on);font:500 16px/1.5 "Chakra Petch",ui-sans-serif,system-ui,sans-serif;overflow-x:clip}
+main,header{max-width:1360px;margin:auto;padding:16px}
+header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding-bottom:0}
+h1{font-size:40px;line-height:1.05;margin:0;font-weight:700}h2{font-size:24px;line-height:1.15;margin:0 0 8px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+button,select{font:inherit;font-size:16px;min-height:44px;padding:0 14px;border:2px solid var(--ink);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer}
+button:disabled{opacity:.45;cursor:default}#power{background:var(--ink);color:var(--panel);font-weight:700}
+:focus-visible{outline:3px solid #1c6cff;outline-offset:2px}
+.info{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;min-height:78px;align-content:center;margin-bottom:12px}.info p{margin:0;max-width:75ch}.info b{font-weight:700}
+#chips{display:flex;gap:6px;flex-wrap:wrap;align-self:center}#chips button{font-size:14px;padding:0 10px}
+.scroll{overflow-x:auto;border-radius:14px;background:var(--panel);border:4px solid var(--ink);color:var(--ink)}
+#panel{display:block;width:100%;min-width:1080px;height:auto;user-select:none;-webkit-user-select:none}
+#panel text{font:500 11px "Chakra Petch",sans-serif;fill:var(--ink);text-anchor:middle;pointer-events:none}
+#panel .t{fill:var(--panel);font-weight:700;font-size:12px}
+.bx{fill:var(--panel);stroke:var(--ink);stroke-width:2.5}.tb{fill:var(--ink)}
+.kn{cursor:ns-resize;touch-action:none}.kn circle{fill:var(--knob)}.kn .ring{fill:none;stroke:var(--soft);stroke-width:4}.kn .arc{fill:none;stroke:var(--hot);stroke-width:4}.kn line{stroke:var(--mark);stroke-width:4;stroke-linecap:round}
+.pin{cursor:crosshair;touch-action:none}.pin .h{fill:transparent}.pin .o{fill:var(--panel);stroke:var(--ink);stroke-width:2.2}.pin.out .o{fill:var(--ink)}.pin .v{fill:#ff4a2b;opacity:0;pointer-events:none}
+.pin.arm .o{stroke:#1c6cff;stroke-width:5}
+#panel .sel>.h{fill:color-mix(in srgb,#1c6cff 22%,transparent)}
+.sw{cursor:pointer}.sw rect{fill:var(--soft);stroke:var(--ink);stroke-width:1.5}.sw .on{fill:var(--ink)}#panel .sw .ont{fill:var(--panel)}
+.pad{cursor:pointer;touch-action:none}.pad circle,.pad rect{fill:var(--soft);stroke:var(--ink);stroke-width:2.2}#panel .pad.dn circle{fill:var(--hot)}#panel .pad.dn text{fill:var(--panel)}
+.led{fill:var(--soft);stroke:var(--ink);stroke-width:1.5}
+#cables path{fill:none;stroke-width:5;stroke-linecap:round;pointer-events:none;opacity:.86}#cables .sh{stroke:#000;opacity:.16}
+#cables{pointer-events:none}
+.play{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:12px}
+#keys{display:flex;height:112px;position:relative;touch-action:none;user-select:none;-webkit-user-select:none;border:4px solid var(--ink);border-radius:12px;overflow:hidden;background:#141211;gap:2px}
+#keys div{flex:1;background:#f7f6f2;color:#5c5651;font-size:13px;display:flex;align-items:end;justify-content:center;padding-bottom:4px;cursor:pointer}#keys .b{position:absolute;top:0;height:62%;background:#141211;color:#fff;border-radius:0 0 5px 5px;z-index:1}#keys div.dn{background:var(--hot);color:#fff}
+#loop{display:block;width:100%;min-width:900px;height:148px;touch-action:pan-x;cursor:pointer}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row h2{margin:0 auto 0 0}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 36px;margin-top:28px}.notes p{margin:0 0 10px;max-width:68ch}kbd{font:700 14px "Chakra Petch",monospace;background:var(--panel);color:var(--ink);border-radius:4px;padding:1px 6px}
+a{color:inherit}textarea{width:100%;height:96px;font:14px monospace;background:var(--panel);color:var(--ink);border:2px solid var(--ink);border-radius:8px;padding:8px}#io{margin:12px 0}#io[hidden]{display:none}
+#lib{margin-top:28px}#lib p{margin:0 0 10px;max-width:75ch}#find{font:inherit;width:100%;min-height:44px;padding:0 12px;border:2px solid var(--ink);border-radius:8px;background:var(--panel);color:var(--ink);margin-bottom:8px}
+#list{max-height:380px;overflow-y:auto;background:var(--panel);color:var(--ink);border-radius:12px}#list:not(:empty){border:4px solid var(--ink)}#list div{display:flex;gap:6px;align-items:center;padding:4px 8px;border-bottom:1px solid var(--soft)}#list button{border-width:1.5px;font-size:14px;padding:0 9px}#list .nm{flex:1;border:0;text-align:left;overflow-wrap:anywhere;padding:4px}#list small{color:var(--dim);display:block;font-size:13px}#list .on{background:var(--hot);color:var(--panel)}
+.smp{cursor:pointer}.smp rect{fill:var(--soft);stroke:var(--ink);stroke-width:1.5}#panel .smp text{text-anchor:start;font-size:10.5px}body.drop #lib,body.drop #ps{outline:4px dashed var(--on);outline-offset:4px}
+@media(max-width:700px){.bar{margin-left:0}.info{grid-template-columns:minmax(0,1fr)}h1{font-size:32px}}
+</style></head><body>
+<header><h1>Palli-Pulsa</h1>
+<div class="bar"><button id="power">Kveikja</button><button id="stop">Stöðva lúppu</button><select id="preset" aria-label="Tilbúin tenging"></select><button id="undo">Afturkalla</button><button id="redo">Endurgera</button><button id="rand">Slembisnúra</button><button id="clear">Taka snúrur úr</button><button id="share">Vista / opna</button><button id="midi" hidden>Læra MIDI</button></div></header>
+<main>
+<div id="io" hidden><textarea id="code" aria-label="Kóði uppsetningar" spellcheck="false"></textarea><div class="row"><button id="copy">Afrita kóða</button><button id="load">Opna kóða úr reit</button><span id="iomsg" role="status"></span></div></div>
+<div class="info"><p id="help" aria-live="polite"></p><div id="chips"></div></div>
+<div class="scroll" id="ps"><svg id="panel" viewBox="0 0 1200 790" role="group" aria-label="Stjórnborð"></svg></div>
+<div class="play">
+<div class="row"><h2>Hljómborð bassans</h2><button id="od" aria-label="Áttund niður">− áttund</button><button id="ou" aria-label="Áttund upp">+ áttund</button></div>
+<div id="keys"></div>
+<div class="row"><h2>Lúppan, fjórir taktar</h2><button id="wipe">Tæma lúppu</button></div>
+<div class="scroll"><canvas id="loop" aria-label="Nótur lúppunnar"></canvas></div></div>
+<section id="lib"><div class="row"><h2>Hljóðasafn</h2><button id="addsmp">Opna hljóð eða zip</button><button id="kit">Slembisett</button><button id="libclear">Tæma safnið</button><input type="file" id="files" multiple accept="audio/*,.wav,.aif,.aiff,.mp3,.flac,.ogg,.m4a,.zip" hidden></div>
+<p id="libmsg" role="status">Dragðu hljóðskrár eða heilan zip-pakka hingað. Hljóðin geymast aðeins í þessum vafra og eru ekki send neitt.</p>
+<input id="find" type="search" placeholder="Leita í safninu" aria-label="Leita í safninu" hidden><div id="list"></div></section>
+<section class="notes">
+<div><h2>Tengja</h2><p>Dragðu frá einum pinna í annan, eða smelltu á þá hvorn á eftir öðrum. Fylltir pinnar gefa út merki en holir taka við. Hvaða tenging sem er má prófa og ekkert skemmist.</p><p>Tvísmelltu á pinna til að taka síðustu snúruna úr. Rauður bjarmi sýnir spennuna.</p></div>
+<div><h2>Spila</h2><p><kbd>1</kbd>–<kbd>4</kbd> spila raddirnar, <kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd><kbd>R</kbd> eyða eða þagga. <kbd>5</kbd> er L, <kbd>6</kbd> er M og <kbd>7</kbd> er BANK. Neðsta stafaröðin, <kbd>Z</kbd> til <kbd>,</kbd>, spilar bassann. Bilstöng stöðvar og ræsir.</p><p>Settu rofa raddar á REC og haltu ADD: lengd nótunnar er tekin upp líka. Í lúppunni má smella til að bæta við nótu eða eyða, og draga til að lengja.</p></div>
+<div><h2>Uppruni</h2><p>Óopinber hugbúnaðarútgáfa, smíðuð eftir <a href="https://pulsar23manual.somasynths.com/">gagnvirkri handbók PULSAR-23</a> frá SOMA. Hún er ekki á vegum SOMA. Hljóðið er endurgert eftir lýsingum, ekki mælt af tækinu sjálfu.</p><p>Hljóð úr hljóðasafninu eru þín eigin og fylgja ekki tækinu. Vistunarkóði geymir aðeins nöfn þeirra.</p><p>Jack-millistykkin vantar því engin raunveruleg tengi eru hér. Í stað þeirra er sveiflusjá.</p></div>
+</section></main>
+<script src="engine.js"></script><script src="data.js"></script><script src="samples.js"></script><script src="ui.js"></script>
+</body></html>
